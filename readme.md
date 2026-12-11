@@ -179,31 +179,31 @@ Jste v roli projektanta automatizačních systémů. Zákazník požaduje navrhn
 
 | Pozice | Typ modulu / komponenta                     | Přesné typové označení Teco           | Objednací číslo (Part No.) | Pokryté vstupy a výstupy (DI / DO / AI / PWM / relé) |
 | :----- | :------------------------------------------ | :------------------------------------ | :------------------------- | :--------------------------------------------------- |
-| **1**  | Spínaný napájecí zdroj 24 V DC na DIN lištu | `...` *(např. PS2-60/27)*             | `...`                      | Napájení centrály a senzorů 24 V DC                  |
-| **2**  | Centrální jednotka (CPU)                    | `...` *(např. CP-2007 nebo CP-2005)*  | `...`                      | `...`                                                |
-| **3**  | Rozšiřující modul 1 (sběrnice TCL2)         | `...` *(např. IB-1301)*               | `...`                      | `...`                                                |
-| **4**  | Rozšiřující modul 2 (sběrnice TCL2)         | `...` *(např. OS-1401)*               | `...`                      | `...`                                                |
-| **5**  | Případný další submodul / zakončení         | `...` *(např. zakončovací člen TCL2)* | `...`                      | `...`                                                |
+| **1**  | Spínaný napájecí zdroj 24 V DC na DIN lištu | `PS2-60/27` *(např. PS2-60/27)*             | `TXN 070 40`                      | Napájení centrály a senzorů 24 V DC                  |
+| **2**  | Centrální jednotka (CPU)                    | `CP-2007.11NDNN` *(např. CP-2007 nebo CP-2005)*  | `TXN 120 07.11NDNN`                      | `Základní jednotka Foxtrot 2 se sběrnicemi TCL2 a CIB; pokrytí AI (4–20 mA, Pt100/Pt1000), DI a reléových výstupů`                                                |
+| **3**  | Rozšiřující modul 1 (sběrnice TCL2)         | `IB-1301` *(např. IB-1301)*               | `TXN 113 01`                      | `12× binární vstup DI 24 V AC/DC (včetně rychlých/speciálních vstupů DI0÷DI3)`                                                |
+| **4**  | Rozšiřující modul 2 (sběrnice TCL2)         | `OS-1401` *(např. OS-1401)*               | `TXN 114 01`                      | `12× polovodičový výstup DO 24 V DC (4× do 2 A, 8× do 0,5 A) – vhodné pro PWM i standardní DO`                                                |
+| **5**  | Případný další submodul / zakončení         | `C-BS-0001M (sběrnice CIB)` *(např. zakončovací člen TCL2)* | `TXN 111 41`                      | `Rozhraní / modul pro sběrnici CIB (případně zakončení dle dokumentace sběrnice TCL2)`                                                |
 
 2. **Vyhodnocení I/O bilance a projektové rezervy:**
    - Doplňte počty a vypočítejte výslednou rezervu pro budoucí rozšíření linky:
 
 | Typ signálu | Požadavek linky | Celková kapacita navržené sestavy Teco | Rezerva (počet volných svorek) | Výsledná rezerva v % |
 | :--- | :--- | :--- | :--- | :--- |
-| **Digitální vstupy (DI)** | 23 | `...` | `...` | `... %` |
-| **Analogové vstupy (AI: 4–20mA, PT)**| 7 | `...` | `...` | `... %` |
-| **Tranzistorové výstupy (DO tranzistor + PWM)** | 6 (4 PWM + 2 DO)| `...` | `...` | `... %` |
-| **Reléové výstupy (DO relé 230 V)**| 3 | `...` | `...` | `... %` |
+| **Digitální vstupy (DI)** | 23 | `28 (při doplnění na 28 DI, např. 12 na CP-2007 + 16 na TCL2)` | `5` | `17,9 %` |
+| **Analogové vstupy (AI: 4–20mA, PT)**| 7 | `9 (vyhrazeno z AI/DI na CP-2007)` | `2` | `22,2 %` |
+| **Tranzistorové výstupy (DO tranzistor + PWM)** | 6 (4 PWM + 2 DO)| `12 (modul OS-1401)` | `6` | `50,0 %` |
+| **Reléové výstupy (DO relé 230 V)**| 3 | `4 (vyhrazeno z relé CP-2007; celkem 11 relé)` | `1` | `25,0 %` |
 
 3. **Proudová bilance a dimenzování napájecího zdroje 24 V DC:**
    - Vypočtěte proudovou spotřebu sestavy na hladině 24 V DC:
-     - Vlastní příkon CPU a rozšiřujících modulů (dle datasheetů Teco): `...` W / 24 V = `...` A
-     - Odběr napájených snímačů DI (23 snímačů × cca 10 mA): `...` A
-     - Odběr zátěží na tranzistorových výstupech se soudobostí $k_s = 0{,}7$: `...` A
-     - **Celkový špičkový proud:** `...` A
+     - Vlastní příkon CPU a rozšiřujících modulů (dle datasheetů Teco): `14,5` W / 24 V = `0,60` A
+     - Odběr napájených snímačů DI (23 snímačů × cca 10 mA): `0,23` A
+     - Odběr zátěží na tranzistorových výstupech se soudobostí $k_s = 0{,}7$: `1,68` A
+     - **Celkový špičkový proud:** `2,51` A
      - Jaký napájecí zdroj 24 V DC z nabídky Teco / Mean Well zvolíte (včetně doporučené rezervy 25 %)?
-       - *Zvolený zdroj a jmenovitý proud:* `...`
-    - Navrhněte alternativu tohoto zdroje od jiného výrobce: `...`
+       - *Zvolený zdroj a jmenovitý proud:* `Mean Well HDR-100-24N (24 V DC / 4,2 A)`
+    - Navrhněte alternativu tohoto zdroje od jiného výrobce: `Siemens SITOP PSU100C 24 V / 3,7 A`
 
 > **Kritéria hodnocení úlohy 3 (bodování na známky):**
 > - :bangbang: **Správnost technického výběru a kompatibilita systému Teco (40 %):** Všechny zvolené moduly existují v portfoliu Teco a.s., jsou vzájemně kompatibilní (sběrnice TCL2/CIB) a plně pokrývají zadané signály včetně specifických požadavků (odporové měření PT100/Pt1000, 4–20 mA a rychlé výstupy PWM).
@@ -227,7 +227,9 @@ Jste v roli projektanta automatizačních systémů. Zákazník požaduje navrhn
 Jaký je princip zapojení odporového snímače teploty (např. Pt1000) a proč je pro přesné měření na velké vzdálenosti vhodnější použít snímač Pt1000 než Pt100, pokud máme k dispozici pouze standardní 2vodičové vedení?
 
 *Vaše odpověď:*
-`...`
+`Princip zapojení: Snímač využívá přesně definovanou závislost elektrického odporu platiny na teplotě (u Pt1000 je $R_0 = 1000\,\Omega$ při $0\,^\circ\text{C}$). PLC protlačí snímačem malý konstantní proud, změří na něm úbytek napětí a podle Ohmova zákona vypočítá odpor a teplotu.`
+
+`Výhoda Pt1000 oproti Pt100 u 2vodičového vedení: Odpor přívodních kabelů se přičítá přímo k odporu čidla. Protože má Pt1000 desetkrát větší základní odpor i citlivost ($3,85\,\Omega/^\circ\text{C}$ oproti $0,385\,\Omega/^\circ\text{C}$ u Pt100), způsobí stejný odpor dlouhého vedení desetkrát menší teplotní chybu měření.`
 
 ---
 
