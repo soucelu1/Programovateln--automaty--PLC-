@@ -256,36 +256,41 @@ Jste v roli servisního inženýra na lince řízené automatem **Tecomat Foxtro
 | Signalizační prvek na PLC | Stav (barva / svit)     | Provozní význam (co stav znamená pro servisního technika)   |
 | :------------------------ | :---------------------- | :---------------------------------------------------------- |
 | **RUN**                   | Zelená, trvale svítí    | Uživatelský program v PLC běží v normálním cyklickém režimu |
-| **HALT / STOP**           | Žlutá / oranžová, svítí | `...`                                                       |
-| **ERR / FAULT**           | Červená, bliká          | `...`                                                       |
-| **ERR / FAULT**           | Červená, trvale svítí   | `...`                                                       |
-| **ETH (Link/Act)**        | Zelená/žlutá, bliká     | `...`                                                       |
+| **HALT / STOP**           | Žlutá / oranžová, svítí | `PLC je v režimu zastavení (HALT/STOP), uživatelský program neprovádí aktivní cyklus a výstupy jsou v bezpečném/neaktivním stavu (u některých modulů/příruček se zastavení běhu programu projevuje zhasnutím/změnou LED RUN a aktivací chybové/stavové indikace)`                                                       |
+| **ERR / FAULT**           | Červená, bliká          | `Signalizuje varování nebo diagnostickou událost/poruchu (např. ztrátu komunikace s periferií/sběrnicí, problém s konfigurací nebo baterií), kterou je třeba dohledat v diagnostickém protokolu Mosaic / na displeji`                                                       |
+| **ERR / FAULT**           | Červená, trvale svítí   | `Závažná chyba / porucha centrální jednotky nebo běhu programu; jednotka často přechází do chybového/bezpečného stavu a vyžaduje okamžitou diagnostiku příčin`                                                       |
+| **ETH (Link/Act)**        | Zelená/žlutá, bliká     | `Fyzické ethernetové spojení (Link) je navázáno a na lince probíhá síťový provoz / přenos dat (Activity)`                                                       |
 
 2. **Troubleshooting v elektrickém zapojení pomocí digitálního multimetru:**
    - Upevněte na DIN lištu PLC a podle parametrů (viz technický list) vyberte vhodný zdroj napájení.
    - Zapojte napájení PLC (než zapojíte 230 V AC zapojení proměřte).
    - Popište přesný a bezpečný metodický postup (kam připojíte měřicí hroty, jaký rozsah a veličinu na multimetru nastavíte; alespoň některé varianty bezpečně nasimulovat na PLC a zdroji, nejspíš budete potřebovat navázat komunikaci s programovacím prostředím, založit program a HW konfiguraci, abyste mohli ovládat výstupy a číst vstupy):
      - **A. Detekce tvrdého zkratu mezi svorkami +24 V DC a 0 V (GND) před zapnutím jističe:**
-       - *Postup:* `...` *(pozor: zařízení musí být zcela bez napětí, měření impedance/kontinuity)*
+       - *Postup:* `Přepněte multimetr na měření odporu (Ohm) nebo kontinuity (pípák). Černý hrot připojte do zdířky COM a červený do zdířky V/Ω. Před zapnutím 24 V DC zdroje/jističe přiložte hroty na svorky 0 V (GND) a +24 V DC (nejprve na výstup zdroje, poté na napájecí svorky PLC a rozvodů).
+Verification: Multimetr nehlásí průchozí zkrat (pípák nezní a naměřený odpor odpovídá běžné zátěži obvodu, nikoliv hodnotám blízkým 0 Ω).` *(pozor: zařízení musí být zcela bez napětí, měření impedance/kontinuity)*
      - **B. Ověření spečených kontaktů výstupního relé DO při vypnutém napájení řízení:**
-       - *Postup:* `...`
+       - *Postup:* `Odpojte napájení řídicího systému i spínaného obvodu (např. okruhu čerpadla/stykače), aby do multimetru nešlo žádné cizí napětí. Nastavte multimetr na měření kontinuity / odporu. Přiložte měřicí hroty na svorky příslušného reléového výstupu (COM a NO) v klidovém stavu (když relé nemá být sepnuté).
+Verification: Při rozepnutém relé ukazuje multimetr rozpojený obvod (nekonečný odpor / OL, bez akustického signálu kontinuity); při zkušebním sepnutí (za bezpečných podmínek) odpor klesne na nízkou hodnotu (blízko 0 Ω).`
      - **C. Diagnostika napájecího zdroje a napájení PLC (ověření správného napětí 24 V DC):**
-	   - *Postup:* `...` *(zařízení pod napětím, měření stejnosměrného napětí – hroty na svorkách zdroje / PLC napájení +24 V a 0 V, vhodný rozsah DC napětí, kontrola ripple/stability)*
+	   - *Postup:* `Zapněte napájení a nastavte multimetr na stejnosměrné napětí (V DC, vhodný rozsah např. 200 V DC nebo auto-range). Černý hrot zapojte do COM a přiložte na 0 V (GND), červený hrot do V a přiložte na +24 V DC na svorkách zdroje i na napájecích svorkách centrální jednotky Foxtrot. Pro kontrolu stability/zvlnění (ripple) lze krátce přepnout na měření střídavé složky (V AC na nízkém rozsahu) nebo sledovat stabilitu DC hodnoty.
+Verification: Naměřené stejnosměrné napětí je stabilní kolem 24 V DC (obvykle v toleranci dané výrobcem zdroje a PLC, např. cca 23–25 V DC) bez výrazných propadů při zátěži.` *(zařízení pod napětím, měření stejnosměrného napětí – hroty na svorkách zdroje / PLC napájení +24 V a 0 V, vhodný rozsah DC napětí, kontrola ripple/stability)*
 	- **D. Diagnostika vstupů a výstupů PLC (ověření napětí / kontinuity na DI/DO):**
-       - *Postup:* `...` *(podle typu – měření napětí na aktivovaném vstupu/výstupu nebo kontinuity/impedance při vypnutém napájení, hroty na příslušných svorkách I/O a referenční GND)*
+       - *Postup:* `Pro aktivní digitální vstupy (DI) a výstupy (DO) pod napětím nastavte multimetr na V DC (černý hrot na referenční GND / 0 V, červený hrot na signálovou svorku DI/DO) a porovnejte naměřenou úroveň (např. cca 24 V DC pro log. 1 vs. blízko 0 V pro log. 0) se stavem LED na modulu a v programu. Pro pasivní ověření vedení/kontaktů při vypnutém napájení nastavte kontinuitu/odpor mezi svorkami a ověřte celistvost vodiče.
+Verification: Naměřené napětí na svorce DI/DO souhlasí se skutečným stavem snímače/akčního členu a odpovídá indikaci v programu.` *(podle typu – měření napětí na aktivovaném vstupu/výstupu nebo kontinuity/impedance při vypnutém napájení, hroty na příslušných svorkách I/O a referenční GND)*
     - **E. Měření napětí 230 V AC pomocí DC rozsahu (!!! Tento úkol provádějte pouze s vyučujícím !!!):**
-	   - *Postup:* `...` *(zařízení pod napětím, multimetr nastaven na rozsah **1000 V DC**, hroty bezpečně připojeny na fázový a nulový vodič / L–N. Multimetr měří střední hodnotu, proto ukáže přibližně **0 V**.)*
-	   - *Jaké riziko z toho vyplývá při následné práci na zařízení:* `...`
+	   - *Postup:* `Při nastavení multimetru na 1000 V DC a připojení hrotů na vodiče s napětím 230 V AC (fáze L a nulový vodič N) přístroj vyhodnocuje stejnosměrnou (střední) hodnotu harmonického střídavého průběhu, která je teoreticky nulová (naměří se přibližně 0 V). Riziko při následné práci: Servisní technik, který by uvěřil údaji „0 V“, může chybně usoudit, že obvod je bez napětí, a při dalším zásahu utrpět úraz elektrickým proudem.
+Verification: Vždy ověřte, že měříte správnou veličinou (V AC pro střídavé napětí) a že zkušební úlohy s 230 V AC probíhají výhradně pod dohledem vyučujícího.` *(zařízení pod napětím, multimetr nastaven na rozsah **1000 V DC**, hroty bezpečně připojeny na fázový a nulový vodič / L–N. Multimetr měří střední hodnotu, proto ukáže přibližně **0 V**.)*
+	   - *Jaké riziko z toho vyplývá při následné práci na zařízení:* `Hlavní riziko spočívá v klamavém pocitu bezpečí / mylném závěru, že obvod je bez napětí. Protože multimetr na DC rozsahu měří střední hodnotu a u střídavého napětí 230 V AC ukáže přibližně 0 V, technik může nesprávně usoudit, že svorky či vodiče nejsou pod napětím, dotknout se živých částí a utrpět úraz elektrickým proudem (případně způsobit zkrat nebo poškození zařízení). Navíc u některých levných nebo chybně přepnutých/přetížených přístrojů hrozí i poškození samotného multimetru či izolace.`
 
 3. **Diagnostika v programovacím prostředí Teco Mosaic:**
    - K jakému diagnostickému účelu slouží níže uvedené nástroje prostředí Mosaic a jaká jsou jejich bezpečnostní rizika:
      - **Nástroj Watch / Sledování proměnných (Inspektor):**
-       - *Účel:* `...`
+       - *Účel:* `Umožňuje v reálném čase (online) sledovat aktuální hodnoty systémových i uživatelských proměnných, stavů vstupů/výstupů a vnitřních stavů programu bez nutnosti upravovat samotný kód.`
      - **Funkce Force (Vnucení hodnoty vstupu / výstupu):**
-       - *Co přesně funkce provede:* `...`
-       - :warning: **Provozní a bezpečnostní riziko funkce Force:** Proč je použití funkce Force během ostrého provozu s přítomností lidské obsluhy zakázáno? `...`
+       - *Co přesně funkce provede:* `Natvrdo uzamkne (vynutí) hodnotu vybrané proměnné / I/O v procesním obrazu PLC na nastavenou úroveň (např. log. 0 nebo 1), takže se tato hodnota nepřepisuje běžným vyhodnocováním programu ani fyzickým stavem vstupu.`
+       - :warning: **Provozní a bezpečnostní riziko funkce Force:** Proč je použití funkce Force během ostrého provozu s přítomností lidské obsluhy zakázáno? `Při ostrém provozu s přítomností obsluhy může vynucení výstupu (např. spuštění čerpadla, ventilu nebo pohonu) nebo „oklamání“ bezpečnostního/stavového vstupu vést k neočekávanému pohybu strojních částí, přetlaku, rozlití média nebo ohrožení zdraví osob. Po ukončení testu navíc zůstávají forcnuté proměnné aktivní, dokud se výslovně nezruší.`
      - **Systémový diagnostický log (Chybový protokol PLC v Mosaicu):**
-       - *Jaké informace v něm technik vyčte:* `...` *(např. restart CPU, výpadek sběrnice TCL2, chyba dělení nulou)*
+       - *Jaké informace v něm technik vyčte:* `Zachycuje časové záznamy systémových a aplikačních událostí a chyb, například restart CPU, výpadky komunikace na sběrnicích (včetně TCL2/CIB), chyby konfigurace/hardware nebo běhové chyby programu (např. dělení nulou).` *(např. restart CPU, výpadek sběrnice TCL2, chyba dělení nulou)*
 
 > **Kritéria hodnocení úlohy 4 (bodování na známky):**
 > - :bangbang: **Odborná správnost interpretace stavů a hlášení PLC (30 %):** Bezchybné vysvětlení indikace LED (RUN, HALT, ERR) a práce s diagnostickým hlášením v prostředí Mosaic.
@@ -309,7 +314,7 @@ Jste v roli servisního inženýra na lince řízené automatem **Tecomat Foxtro
 Co se stane v řídicím systému Tecomat Foxtrot, pokud na sběrnici TCL2 omylem nastavíte dvěma různým periferním modulům stejnou hardwarovou adresu (např. otočným přepínačem adresy), a jak tuto kolizi indikuje centrální jednotka v diagnostice?
 
 *Vaše odpověď:*
-`...`
+`Stejná adresa dvou modulů na sběrnici TCL2 způsobí adresní kolizi – moduly se navzájem ruší, komunikace s nimi je nespolehlivá nebo nefunkční a centrální jednotka to v Mosaicu (diagnostický log / stav sběrnice) a na chybové indikaci ohlásí jako chybu komunikace sběrnice TCL2.`
 
 ---
 
